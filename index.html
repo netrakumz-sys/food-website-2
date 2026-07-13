@@ -74,6 +74,18 @@
     .admin-tab.active{color:#d4af37;border-color:#d4af37}
     .order-card{transition:all .3s ease}
     .order-card:hover{border-color:rgba(212,175,55,.3)}
+    /* SMOOTH SCROLL MOBILE FIX */
+    html{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+    body{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;overflow-x:hidden}
+    #foodGrid{contain:layout paint;content-visibility:auto;contain-intrinsic-size:1px 1000px}
+    .card-hover{will-change:transform;transform:translateZ(0);backface-visibility:hidden}
+    .carousel-track{will-change:transform;transform:translateZ(0)}
+    .carousel-container{transform:translateZ(0)}
+    @media(max-width:768px){
+      .animate-fadeIn{animation-duration:.5s}
+      .stagger-1,.stagger-2,.stagger-3,.stagger-4,.stagger-5,.stagger-6,.stagger-7,.stagger-8{animation-delay:0s !important;opacity:1 !important;animation:none !important}
+      *{ -webkit-tap-highlight-color: transparent; }
+    }
   </style>
 
   <!-- FIREBASE LIVE SYNC (PROPER FIX) -->
@@ -373,7 +385,7 @@
         <button data-cat="nonveg" class="cat-btn px-5 py-2 text-[11px] tracking-widest uppercase font-geist border border-stone-700 rounded-full text-stone-400 transition-all hover:border-gold-400 hover:text-gold-400"><span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-2"></span>Non-Veg</button>
         <button data-cat="drinks" class="cat-btn px-5 py-2 text-[11px] tracking-widest uppercase font-geist border border-stone-700 rounded-full text-stone-400 transition-all hover:border-gold-400 hover:text-gold-400"><iconify-icon icon="lucide:cup-soda" class="text-sm mr-1 align-[-2px]"></iconify-icon>Drinks</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="foodGrid"></div>
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-6" id="foodGrid"></div>
     </div>
   </section>
 
@@ -565,7 +577,96 @@
 
     function getVegLabel(c){return c==='nonveg'?'Non-Veg':'Veg';}function getVegColor(c){return c==='nonveg'?'bg-red-500/20 text-red-400':'bg-green-500/20 text-green-400';}function getVegDot(c){return c==='nonveg'?'bg-red-500':'bg-green-500';}
 
-    function renderGrid(filter='all', search='') { const grid=document.getElementById('foodGrid'); const sourceItems = (window.foodItems && window.foodItems.length) ? window.foodItems : foodItems; let filtered=filter==='all'?sourceItems:sourceItems.filter(i=>i.category===filter);if(search.trim()){const q=search.trim().toLowerCase();filtered=filtered.filter(i=>i.name.toLowerCase().includes(q));} grid.innerHTML=filtered.map((item,idx)=>`<div class="card-hover rounded-2xl bg-stone-800/50 border border-stone-700/50 overflow-hidden cursor-pointer animate-fadeIn stagger-${Math.min(idx+1,8)}" onclick="openModal(${item.id})"><div class="carousel-container aspect-[4/3] relative" id="carousel-${item.id}"><div class="carousel-track h-full" id="track-${item.id}">${item.images.map(img=>`<img src="${img}" alt="${item.name}" class="card-img h-full transition-transform duration-700" draggable="false" loading="lazy" />`).join('')}</div><div class="card-overlay absolute inset-0 bg-gradient-to-t from-stone-900/90 via-stone-900/20 to-transparent opacity-0 transition-opacity duration-500 flex items-end p-4"><span class="text-gold-400 text-xs tracking-widest uppercase font-geist flex items-center gap-2">Order Now <iconify-icon icon="lucide:arrow-right" class="text-sm"></iconify-icon></span></div><div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10" id="dots-${item.id}">${item.images.map((_,i)=>`<span class="w-1.5 h-1.5 rounded-full bg-white/40 transition-all duration-300 cursor-pointer ${i===0?'dot-active':''}" data-index="${i}"></span>`).join('')}</div><div class="absolute top-3 left-3"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] tracking-wider uppercase font-geist ${getVegColor(item.category)}" style="backdrop-filter:blur(8px)"><span class="w-1.5 h-1.5 rounded-full ${getVegDot(item.category)}"></span>${getVegLabel(item.category)}</span></div>${item.tags.length?`<div class="absolute top-3 right-3 flex flex-col gap-1.5">${item.tags.map(t=>`<span class="px-2 py-0.5 rounded-full text-[9px] tracking-wider uppercase font-geist bg-gold-400/20 text-gold-400" style="backdrop-filter:blur(8px)">${t}</span>`).join('')}</div>`:''}${item.images.length>1?`<div class="absolute bottom-3 right-3 z-10 swipe-hint opacity-0"><iconify-icon icon="lucide:move-horizontal" class="text-white/50 text-lg"></iconify-icon></div>`:''}</div><div class="p-5"><div class="flex items-start justify-between gap-2 mb-2"><h3 class="font-serif text-xl font-medium leading-tight">${item.name}</h3><div class="text-right flex-shrink-0"><span class="text-gold-400 font-serif text-xl font-medium">₹${item.fullPrice}</span>${item.halfPrice?`<span class="block text-stone-500 text-sm line-through">₹${Math.round(item.halfPrice*1.4)}</span>`:''}</div></div><p class="text-stone-500 text-sm font-light leading-relaxed line-clamp-2 mb-3">${item.desc}</p><div class="flex items-center justify-between"><div class="flex items-center gap-3 text-sm text-stone-500">${item.halfPrice?`<span>${item.sizeLabels[0]}: ₹${item.halfPrice}</span><span class="text-stone-700">|</span>`:''}<span>${item.sizeLabels[1]}: ₹${item.fullPrice}</span></div><div class="w-8 h-8 rounded-full bg-gold-400/10 flex items-center justify-center"><iconify-icon icon="lucide:arrow-up-right" class="text-gold-400 text-sm"></iconify-icon></div></div></div></div>`).join(''); filtered.forEach(item=>{const track=document.getElementById(`track-${item.id}`),container=document.getElementById(`carousel-${item.id}`),dots=document.getElementById(`dots-${item.id}`);if(!track||!container)return;const key=`card-${item.id}`;carouselStates[key]={current:0,interval:null};addSwipeToCarousel(track,container,dots,item.images.length,key);carouselStates[key].interval=setInterval(()=>{const s=carouselStates[key];s.current=(s.current+1)%item.images.length;track.classList.remove('dragging');track.style.transform=`translateX(-${s.current*100}%)`;dots.querySelectorAll('span').forEach((d,i)=>d.classList.toggle('dot-active',i===s.current));},3500+Math.random()*1500);container.addEventListener('mouseenter',()=>{if(carouselStates[key].interval){clearInterval(carouselStates[key].interval);carouselStates[key].interval=null;}});container.addEventListener('mouseleave',()=>{if(!carouselStates[key].interval){carouselStates[key].interval=setInterval(()=>{const s=carouselStates[key];s.current=(s.current+1)%item.images.length;track.classList.remove('dragging');track.style.transform=`translateX(-${s.current*100}%)`;dots.querySelectorAll('span').forEach((d,i)=>d.classList.toggle('dot-active',i===s.current));},3500+Math.random()*500);}});}); }
+    function renderGrid(filter='all', search='') { 
+      const grid=document.getElementById('foodGrid'); 
+      const sourceItems = (window.foodItems && window.foodItems.length) ? window.foodItems : foodItems; 
+      let filtered=filter==='all'?sourceItems:sourceItems.filter(i=>i.category===filter);
+      if(search.trim()){const q=search.trim().toLowerCase();filtered=filtered.filter(i=>i.name.toLowerCase().includes(q));} 
+      grid.innerHTML=filtered.map((item,idx)=>
+        `<div class="card-hover rounded-[16px] md:rounded-2xl bg-stone-800/80 border border-stone-700/50 overflow-hidden cursor-pointer animate-fadeIn stagger-${Math.min(idx+1,8)} group" onclick="openModal(${item.id})">
+          <!-- 1:1 SQUARE CAROUSEL -->
+          <div class="carousel-container aspect-square relative overflow-hidden bg-stone-800" id="carousel-${item.id}">
+            <div class="carousel-track h-full" id="track-${item.id}">${item.images.map(img=>`<img src="${img}" alt="${item.name}" class="card-img h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" draggable="false" loading="lazy" decoding="async" />`).join('')}</div>
+            <div class="card-overlay absolute inset-0 bg-gradient-to-t from-stone-900/80 via-stone-900/10 to-transparent opacity-0 md:group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 md:p-4"><span class="text-gold-400 text-[10px] md:text-xs tracking-widest uppercase font-geist flex items-center gap-2">Order Now <iconify-icon icon="lucide:arrow-right" class="text-sm"></iconify-icon></span></div>
+            <div class="absolute bottom-2 md:bottom-3 left-1/2 -translate-x-1/2 flex gap-1 md:gap-1.5 z-10" id="dots-${item.id}">${item.images.map((_,i)=>`<span class="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full bg-white/40 transition-all duration-300 cursor-pointer ${i===0?'dot-active':''}" data-index="${i}"></span>`).join('')}</div>
+            <div class="absolute top-2 left-2"><span class="inline-flex items-center gap-1 px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-full text-[8px] md:text-[10px] tracking-wider uppercase font-geist ${getVegColor(item.category)}" style="backdrop-filter:blur(6px)"><span class="w-1 h-1 md:w-1.5 md:h-1.5 rounded-full ${getVegDot(item.category)}"></span>${getVegLabel(item.category)}</span></div>
+            ${item.tags.length?`<div class="absolute top-2 right-2 flex flex-col gap-1">${item.tags.slice(0,1).map(t=>`<span class="px-1.5 py-0.5 rounded-full text-[7px] md:text-[9px] tracking-wider uppercase font-geist bg-gold-400/20 text-gold-400 border border-gold-400/20" style="backdrop-filter:blur(6px)">${t}</span>`).join('')}</div>`:''}
+            <div class="absolute bottom-2 right-2 w-6 h-6 md:w-8 md:h-8 rounded-full bg-stone-900/80 border border-white/10 flex items-center justify-center backdrop-blur-md md:group-hover:bg-gold-400 md:group-hover:border-gold-400 transition-colors"><iconify-icon icon="lucide:plus" class="text-white md:group-hover:text-stone-900 text-[10px] md:text-sm"></iconify-icon></div>
+          </div>
+          <div class="p-2.5 md:p-5">
+            <h3 class="font-serif text-[16px] md:text-xl font-semibold leading-tight line-clamp-2 min-h-[38px] md:min-h-0">${item.name}</h3>
+            <p class="hidden md:block text-stone-500 text-sm font-light leading-relaxed line-clamp-2 mb-3 mt-1">${item.desc}</p>
+            <div class="flex items-center justify-between mt-1.5 md:mt-3">
+              <div class="leading-none">
+                <span class="text-gold-400 font-serif text-[18px] md:text-xl font-bold">₹${item.fullPrice}</span>
+                <span class="hidden md:inline text-stone-600 text-xs ml-1.5 line-through">₹${Math.round(item.halfPrice*1.4)}</span>
+                <span class="block md:hidden text-stone-400 text-[12px] mt-0.5 font-medium">${item.sizeLabels[0]}: ₹${item.halfPrice}</span>
+              </div>
+              <div class="hidden md:flex items-center gap-3 text-sm text-stone-500"><span>${item.sizeLabels[1]}: ₹${item.fullPrice}</span><div class="w-8 h-8 rounded-full bg-gold-400/10 flex items-center justify-center"><iconify-icon icon="lucide:arrow-up-right" class="text-gold-400 text-sm"></iconify-icon></div></div>
+              <div class="md:hidden w-5 h-5 rounded-full bg-gold-400/10 flex items-center justify-center"><iconify-icon icon="lucide:arrow-up-right" class="text-gold-400 text-[10px]"></iconify-icon></div>
+            </div>
+          </div>
+        </div>`).join(''); 
+      filtered.forEach(item=>{
+        const track=document.getElementById(`track-${item.id}`),container=document.getElementById(`carousel-${item.id}`),dots=document.getElementById(`dots-${item.id}`);
+        if(!track||!container)return;
+        const key=`card-${item.id}`;carouselStates[key]={current:0,interval:null,isVisible:true};
+        addSwipeToCarousel(track,container,dots,item.images.length,key);
+        // Only auto-play if visible for smoother scroll
+        function startInterval(){
+          if(carouselStates[key].interval) clearInterval(carouselStates[key].interval);
+          if(!carouselStates[key].isVisible) return;
+          carouselStates[key].interval=setInterval(()=>{
+            const s=carouselStates[key];if(!s.isVisible) return;
+            s.current=(s.current+1)%item.images.length;
+            track.classList.remove('dragging');track.style.transform=`translateX(-${s.current*100}%)`;
+            dots.querySelectorAll('span').forEach((d,i)=>d.classList.toggle('dot-active',i===s.current));
+          },3800+Math.random()*1200);
+        }
+        startInterval();
+        container.addEventListener('mouseenter',()=>{if(carouselStates[key].interval){clearInterval(carouselStates[key].interval);carouselStates[key].interval=null;}});
+        container.addEventListener('mouseleave',()=>{startInterval();});
+        // Pause when scrolling for smoothness
+        let scrollTimeout;
+        window.addEventListener('scroll',()=>{
+          if(carouselStates[key].interval){clearInterval(carouselStates[key].interval);carouselStates[key].interval=null;}
+          clearTimeout(scrollTimeout);
+          scrollTimeout=setTimeout(()=>{if(carouselStates[key].isVisible) startInterval();},300);
+        },{passive:true});
+      });
+      // IntersectionObserver - pause carousels off-screen = 60fps scroll
+      if('IntersectionObserver' in window){
+        const observer = new IntersectionObserver((entries)=>{
+          entries.forEach(entry=>{
+            const id = entry.target.id.replace('carousel-','');
+            const key = `card-${id}`;
+            if(!carouselStates[key]) return;
+            if(entry.isIntersecting){
+              carouselStates[key].isVisible=true;
+              if(!carouselStates[key].interval){
+                const track=document.getElementById(`track-${id}`);
+                const dots=document.getElementById(`dots-${id}`);
+                carouselStates[key].interval=setInterval(()=>{
+                  const s=carouselStates[key];if(!s.isVisible) return;
+                  s.current=(s.current+1)%filtered.find(f=>f.id==id).images.length;
+                  if(track){track.classList.remove('dragging');track.style.transform=`translateX(-${s.current*100}%)`;}
+                  if(dots) dots.querySelectorAll('span').forEach((d,i)=>d.classList.toggle('dot-active',i===s.current));
+                },3800+Math.random()*1200);
+              }
+            } else {
+              carouselStates[key].isVisible=false;
+              if(carouselStates[key].interval){clearInterval(carouselStates[key].interval);carouselStates[key].interval=null;}
+            }
+          });
+        },{rootMargin:'100px',threshold:0.1});
+        filtered.forEach(item=>{
+          const cont=document.getElementById(`carousel-${item.id}`);
+          if(cont) observer.observe(cont);
+        });
+      }
+
+    }
+
 
     document.getElementById('categoryFilter').addEventListener('click',(e)=>{const btn=e.target.closest('.cat-btn');if(!btn)return;document.querySelectorAll('.cat-btn').forEach(b=>{b.classList.remove('active','bg-gold-400','text-stone-900','border-gold-400');b.classList.add('text-stone-400');});btn.classList.add('active','bg-gold-400','text-stone-900','border-gold-400');btn.classList.remove('text-stone-400');currentFilter=btn.dataset.cat;currentSearch=document.getElementById('nav-search')?document.getElementById('nav-search').value:'';Object.keys(carouselStates).forEach(k=>{if(carouselStates[k].interval)clearInterval(carouselStates[k].interval);delete carouselStates[k];});renderGrid(currentFilter,currentSearch);});
 
@@ -588,5 +689,5 @@
     document.addEventListener('keydown',(e)=>{if(e.key==='Escape'){closeModal();closeAdminLogin();}});
     document.addEventListener('DOMContentLoaded',()=>{foodItems=getFoodItems();renderGrid('all','');const allBtn=document.querySelector('.cat-btn[data-cat="all"]');allBtn.classList.add('bg-gold-400','text-stone-900','border-gold-400');allBtn.classList.remove('text-stone-400');});
   </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a1a01a946f4f6eb8',t:'MTc4Mzg1OTg5NA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a1a01a946f4f6eb8',t:'MTc4Mzg1OTg5NA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a1a81bd569e2a292',t:'MTc4Mzk0MzgzMQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
